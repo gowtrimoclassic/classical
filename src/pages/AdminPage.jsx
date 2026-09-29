@@ -3,7 +3,7 @@ import {
   LayoutDashboard, ShoppingBag, ShoppingCart, Settings, Plus, Edit, Trash2, 
   Check, X, Eye, RefreshCw, Lock, Database, Search, ArrowUpRight, CheckCircle2,
   Clock, PackageCheck, AlertCircle, Sparkles, Filter, Phone, MessageSquare, Copy,
-  Printer, ArrowLeft, Layers, Upload
+  Printer, ArrowLeft, Layers, Upload, MessageCircle
 } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { isSupabaseConfigured, getSupabaseCredentials } from '../lib/supabase';
@@ -259,6 +259,42 @@ export default function AdminPage() {
   // Order Actions
   const handleUpdateOrderStatus = async (orderId, status) => {
     await dataService.updateOrderStatus(orderId, status);
+    loadData();
+  };
+
+  const handleCreateTestOrder = async () => {
+    const testOrder = {
+      customerName: "Priya Sharma",
+      customerEmail: "priya@gmail.com",
+      customerPhone: "+91 98765 43210",
+      shippingAddress: "Flat 4B, Emerald Heights, Bagalur Road",
+      city: "Hosur",
+      pincode: "635109",
+      paymentMethod: "WhatsApp / COD",
+      totalAmount: 1048,
+      notes: "Please pack with extra gift ribbon and personalized card",
+      items: [
+        {
+          id: "p1",
+          name: "Customized Gold Charm Bracelet with Name Lettering",
+          price: 699,
+          quantity: 1,
+          customName: "PRIYA",
+          selectedColor: "18K Gold Plated"
+        },
+        {
+          id: "p2",
+          name: "Real Preserved Floral Heart Resin Keychain",
+          price: 349,
+          quantity: 1,
+          customName: "P & R",
+          selectedColor: "Pastel Pink"
+        }
+      ]
+    };
+
+    await dataService.createOrder(testOrder);
+    alert('Test Demo Order created & synced successfully!');
     loadData();
   };
 
@@ -752,28 +788,51 @@ export default function AdminPage() {
         {/* TAB 3: ORDERS MANAGEMENT */}
         {activeTab === 'orders' && (
           <div className="space-y-6">
-            {/* Order Status Filters */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-              {['ALL', 'Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map(st => (
-                <button
-                  key={st}
-                  onClick={() => setOrderStatusFilter(st)}
-                  className={`px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition ${
-                    orderStatusFilter === st
-                      ? 'bg-[#D4AF37] text-[#0F0D0C]'
-                      : 'bg-[#1C1917] text-stone-400 hover:text-white'
-                  }`}
-                >
-                  {st === 'ALL' ? 'All Orders' : st}
-                </button>
-              ))}
+            {/* Order Status Filters & Quick Action */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
+                {['ALL', 'Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map(st => (
+                  <button
+                    key={st}
+                    onClick={() => setOrderStatusFilter(st)}
+                    className={`px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition ${
+                      orderStatusFilter === st
+                        ? 'bg-[#D4AF37] text-[#0F0D0C]'
+                        : 'bg-[#1C1917] text-stone-400 hover:text-white'
+                    }`}
+                  >
+                    {st === 'ALL' ? 'All Orders' : st}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={handleCreateTestOrder}
+                className="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl transition cursor-pointer shrink-0 flex items-center justify-center gap-1.5 shadow"
+              >
+                <Plus className="w-4 h-4" /> Create Demo Test Order
+              </button>
             </div>
 
             {/* Orders Table */}
             <div className="bg-[#1C1917] border border-stone-800 rounded-2xl overflow-hidden shadow-xl">
               {filteredOrders.length === 0 ? (
-                <div className="text-center py-16 text-stone-400">
-                  No orders found matching the filter criteria.
+                <div className="text-center py-16 px-4 space-y-4">
+                  <div className="w-12 h-12 bg-amber-500/10 text-[#D4AF37] rounded-full flex items-center justify-center mx-auto">
+                    <ShoppingCart className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h4 className="text-base font-bold text-white">No Customer Orders Found</h4>
+                    <p className="text-xs text-stone-400 mt-1 max-w-sm mx-auto">
+                      Orders placed on the website or via WhatsApp will appear here automatically. You can also generate a demo order to test live sync!
+                    </p>
+                  </div>
+                  <button
+                    onClick={handleCreateTestOrder}
+                    className="px-5 py-2.5 bg-gradient-to-r from-[#D4AF37] to-[#AA7C11] text-[#0F0D0C] font-bold text-xs rounded-xl hover:brightness-110 transition cursor-pointer shadow-lg inline-flex items-center gap-2"
+                  >
+                    <Plus className="w-4 h-4" /> Generate Demo Test Order
+                  </button>
                 </div>
               ) : (
                 <div className="overflow-x-auto">

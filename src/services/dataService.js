@@ -204,22 +204,31 @@ export const dataService = {
       try {
         const { data, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false });
         if (!error && data) {
-          const mapped = data.map(o => ({
-            id: o.id,
-            orderNumber: o.order_number || o.id,
-            customerName: o.customer_name,
-            customerEmail: o.customer_email || '',
-            customerPhone: o.customer_phone,
-            shippingAddress: o.shipping_address,
-            city: o.city,
-            pincode: o.pincode,
-            paymentMethod: o.payment_method,
-            totalAmount: o.total_amount,
-            status: o.status,
-            items: o.items || [],
-            notes: o.notes || '',
-            createdAt: o.created_at
-          }));
+          const mapped = data.map(o => {
+            let parsedItems = [];
+            if (typeof o.items === 'string') {
+              try { parsedItems = JSON.parse(o.items); } catch (e) { parsedItems = []; }
+            } else if (Array.isArray(o.items)) {
+              parsedItems = o.items;
+            }
+
+            return {
+              id: o.id || `GOW-${Date.now()}`,
+              orderNumber: o.order_number || o.id,
+              customerName: o.customer_name || 'Customer',
+              customerEmail: o.customer_email || '',
+              customerPhone: o.customer_phone || '',
+              shippingAddress: o.shipping_address || 'Address provided via WhatsApp',
+              city: o.city || 'Hosur',
+              pincode: o.pincode || '635109',
+              paymentMethod: o.payment_method || 'WhatsApp / COD',
+              totalAmount: Number(o.total_amount) || 0,
+              status: o.status || 'Pending',
+              items: parsedItems,
+              notes: o.notes || '',
+              createdAt: o.created_at || o.createdAt || new Date().toISOString()
+            };
+          });
           localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(mapped));
           return mapped;
         }
