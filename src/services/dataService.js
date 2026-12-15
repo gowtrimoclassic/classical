@@ -249,7 +249,17 @@ export const dataService = {
 
     const local = localStorage.getItem(ORDERS_STORAGE_KEY);
     if (local) {
-      try { return JSON.parse(local); } catch (e) {}
+      try {
+        const parsed = JSON.parse(local);
+        if (Array.isArray(parsed)) {
+          return parsed.map(o => ({
+            ...o,
+            items: Array.isArray(o?.items)
+              ? o.items
+              : (typeof o?.items === 'string' ? (() => { try { const p = JSON.parse(o.items); return Array.isArray(p) ? p : []; } catch { return []; } })() : [])
+          }));
+        }
+      } catch (e) {}
     }
     return [];
   },

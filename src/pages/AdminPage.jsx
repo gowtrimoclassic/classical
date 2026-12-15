@@ -91,10 +91,10 @@ export default function AdminPage() {
         dataService.getOrders(),
         dataService.getSettings()
       ]);
-      setProducts(prodData || []);
-      setCategories(catData || []);
-      setOrders(orderData || []);
-      setSettings(settsData || STORE_CONFIG);
+      setProducts(Array.isArray(prodData) ? prodData : []);
+      setCategories(Array.isArray(catData) ? catData : []);
+      setOrders(Array.isArray(orderData) ? orderData : []);
+      setSettings(settsData && typeof settsData === 'object' ? settsData : STORE_CONFIG);
 
       const creds = getSupabaseCredentials();
       setSupabaseUrlInput(creds.supabaseUrl || '');
@@ -329,21 +329,27 @@ export default function AdminPage() {
   const pendingOrdersCount = orders.filter(o => o.status === 'Pending').length;
 
   // Filtered Lists
+  const normalizedQuery = (searchQuery || '').toLowerCase();
+
   const filteredProducts = products.filter(p => {
-    const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.category.toLowerCase().includes(searchQuery.toLowerCase());
+    const prodName = String(p?.name || '').toLowerCase();
+    const prodCategory = String(p?.category || '').toLowerCase();
+    const matchesSearch = prodName.includes(normalizedQuery) || prodCategory.includes(normalizedQuery);
     
     if (productCategoryFilter === 'ALL') return matchesSearch;
-    return matchesSearch && (p.category === productCategoryFilter || p.category?.toLowerCase() === productCategoryFilter.toLowerCase());
+    return matchesSearch && prodCategory === productCategoryFilter.toLowerCase();
   });
 
   const filteredOrders = orders.filter(o => {
-    const matchesSearch = o.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      o.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      o.customerPhone.includes(searchQuery);
+    const orderId = String(o?.id || '').toLowerCase();
+    const custName = String(o?.customerName || '').toLowerCase();
+    const custPhone = String(o?.customerPhone || '');
+    const matchesSearch = orderId.includes(normalizedQuery) ||
+      custName.includes(normalizedQuery) ||
+      custPhone.includes(searchQuery || '');
     
     if (orderStatusFilter === 'ALL') return matchesSearch;
-    return matchesSearch && o.status === orderStatusFilter;
+    return matchesSearch && o?.status === orderStatusFilter;
   });
 
   // Email / Username + Password Login View
@@ -853,7 +859,7 @@ export default function AdminPage() {
                           <td className="px-4 py-4 align-top">
                             <p className="font-mono font-bold text-[#D4AF37] text-sm">{o.id}</p>
                             <p className="text-xs text-stone-400 mt-1">
-                              {new Date(o.createdAt).toLocaleString()}
+                              {o.createdAt ? new Date(o.createdAt).toLocaleString() : '—'}
                             </p>
                             <span className="inline-block mt-1 text-[11px] bg-stone-800 px-2 py-0.5 rounded text-stone-300 font-medium">
                               {o.paymentMethod}
@@ -868,23 +874,23 @@ export default function AdminPage() {
 
                           <td className="px-4 py-4 align-top">
                             <div className="space-y-2">
-                              {o.items?.map((item, idx) => (
+                              {(Array.isArray(o.items) ? o.items : []).map((item, idx) => (
                                 <div key={idx} className="bg-[#0F0D0C] p-2.5 rounded-lg border border-stone-800">
                                   <div className="flex items-center justify-between text-xs font-semibold text-white">
-                                    <span>{item.name} x{item.quantity}</span>
-                                    <span className="text-[#D4AF37]">₹{item.price * item.quantity}</span>
+                                    <span>{item?.name || 'Custom Item'} x{Number(item?.quantity) || 1}</span>
+                                    <span className="text-[#D4AF37]">₹{(Number(item?.price) || 0) * (Number(item?.quantity) || 1)}</span>
                                   </div>
-                                  {item.customName && (
+                                  {item?.customName && (
                                     <p className="text-[11px] text-amber-300 mt-1 font-medium">
                                       ✨ Custom Text: "{item.customName}"
                                     </p>
                                   )}
-                                  {item.selectedColor && (
+                                  {item?.selectedColor && (
                                     <p className="text-[11px] text-stone-400 mt-0.5">
                                       🎨 Color: {item.selectedColor}
                                     </p>
                                   )}
-                                  {item.photoNote && (
+                                  {item?.photoNote && (
                                     <p className="text-[11px] text-blue-300 mt-0.5">
                                       📸 Photo Note: {item.photoNote}
                                     </p>
@@ -915,8 +921,9 @@ export default function AdminPage() {
                           <td className="px-4 py-4 align-top text-right">
                             <button
                               onClick={() => {
-                                const msg = `Hello ${o.customerName}! Your Gowtrimo Classic order ${o.id} status is now: *${o.status}*. Thank you for choosing Gowtrimo Classic!`;
-                                window.open(`https://wa.me/${o.customerPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
+                                const msg = `Hello ${o.customerName || 'Customer'}! Your Gowtrimo Classic order ${o.id} status is now: *${o.status}*. Thank you for choosing Gowtrimo Classic!`;
+                                const phone = String(o.customerPhone || '').replace(/[^0-9]/g, '');
+                                window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
                               }}
                               className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-semibold flex items-center gap-1 ml-auto cursor-pointer shadow"
                             >
