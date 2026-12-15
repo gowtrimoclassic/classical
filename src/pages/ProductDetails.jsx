@@ -54,6 +54,10 @@ const ProductDetails = () => {
   );
 
   const opts = product?.customizationOptions || {};
+  const hasNameOption = Boolean(opts.hasNameInput);
+  const hasColorOptions = Boolean(opts.hasColorSelect && Array.isArray(opts.colors) && opts.colors.length > 0);
+  const hasPhotoOption = Boolean(opts.hasPhotoUpload);
+  const hasCustomization = hasNameOption || hasColorOptions || hasPhotoOption;
 
   useEffect(() => {
     if (product) {
@@ -64,11 +68,7 @@ const ProductDetails = () => {
       setSelectedImage(primaryImage);
       setQuantity(1);
       setCustomName('');
-      setSelectedColor(
-        product.customizationOptions?.colors && product.customizationOptions.colors.length > 0
-          ? product.customizationOptions.colors[0]
-          : ''
-      );
+      setSelectedColor('');
       setPhotoNote('');
       window.scrollTo(0, 0);
     }
@@ -220,74 +220,76 @@ const ProductDetails = () => {
             </div>
 
             {/* CUSTOMIZATION INPUT FORM BOX */}
-            <div className="bg-[#FAF8F5] p-4 rounded-xs border border-[#D4AF37]/40 space-y-4">
-              <div className="flex items-center gap-2 border-b border-[#E8DFD8] pb-2">
-                <Sparkles className="w-4 h-4 text-[#D4AF37]" />
-                <h4 className="font-serif font-bold text-sm text-[#4A0E17] uppercase tracking-wider">
-                  Personalize Your Creation
-                </h4>
-              </div>
-
-              {/* Custom Name Input */}
-              {opts.hasNameInput !== false && (
-                <div>
-                  <label className="block text-xs font-semibold text-[#1C1917] mb-1.5 flex items-center gap-1">
-                    <Edit3 className="w-3.5 h-3.5 text-[#D4AF37]" />
-                    {opts.nameLabel || "Custom Name / Initials / Word"}
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Priya & Rahul / 'Love Forever'"
-                    value={customName}
-                    onChange={(e) => setCustomName(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-[#E8DFD8] rounded-xs text-xs text-[#1C1917] outline-none focus:border-[#4A0E17]"
-                  />
+            {hasCustomization && (
+              <div className="bg-[#FAF8F5] p-4 rounded-xs border border-[#D4AF37]/40 space-y-4">
+                <div className="flex items-center gap-2 border-b border-[#E8DFD8] pb-2">
+                  <Sparkles className="w-4 h-4 text-[#D4AF37]" />
+                  <h4 className="font-serif font-bold text-sm text-[#4A0E17] uppercase tracking-wider">
+                    Personalize Your Creation
+                  </h4>
                 </div>
-              )}
 
-              {/* Color Select */}
-              {opts.hasColorSelect && opts.colors && opts.colors.length > 0 && (
-                <div>
-                  <label className="block text-xs font-semibold text-[#1C1917] mb-1.5 flex items-center gap-1">
-                    <Palette className="w-3.5 h-3.5 text-[#D4AF37]" />
-                    {opts.colorLabel || "Choose Finish / Color Theme"}
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {opts.colors.map(col => (
-                      <button
-                        key={col}
-                        type="button"
-                        onClick={() => setSelectedColor(col)}
-                        className={`px-3 py-1.5 text-xs font-medium rounded-xs border transition ${
-                          selectedColor === col
-                            ? 'bg-[#4A0E17] text-white border-[#4A0E17] shadow-xs'
-                            : 'bg-white text-stone-700 border-stone-300 hover:border-[#4A0E17]'
-                        }`}
-                      >
-                        {col}
-                      </button>
-                    ))}
+                {/* Custom Name Input */}
+                {hasNameOption && (
+                  <div>
+                    <label className="block text-xs font-semibold text-[#1C1917] mb-1.5 flex items-center gap-1">
+                      <Edit3 className="w-3.5 h-3.5 text-[#D4AF37]" />
+                      {opts.nameLabel || "Custom Name / Initials / Word"}
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Priya & Rahul / 'Love Forever'"
+                      value={customName}
+                      onChange={(e) => setCustomName(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-[#E8DFD8] rounded-xs text-xs text-[#1C1917] outline-none focus:border-[#4A0E17]"
+                    />
                   </div>
-                </div>
-              )}
+                )}
 
-              {/* Photo Upload / Link Note */}
-              {opts.hasPhotoUpload && (
-                <div>
-                  <label className="block text-xs font-semibold text-[#1C1917] mb-1.5 flex items-center gap-1">
-                    <Camera className="w-3.5 h-3.5 text-[#D4AF37]" />
-                    Photo Reference / Google Drive Link Note
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Paste photo link or note 'Will send photo on WhatsApp'"
-                    value={photoNote}
-                    onChange={(e) => setPhotoNote(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-[#E8DFD8] rounded-xs text-xs text-[#1C1917] outline-none focus:border-[#4A0E17]"
-                  />
-                </div>
-              )}
-            </div>
+                {/* Color Select */}
+                {hasColorOptions && (
+                  <div>
+                    <label className="block text-xs font-semibold text-[#1C1917] mb-1.5 flex items-center gap-1">
+                      <Palette className="w-3.5 h-3.5 text-[#D4AF37]" />
+                      {opts.colorLabel || "Choose Finish / Color Theme"}
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {opts.colors.map(col => (
+                        <button
+                          key={col}
+                          type="button"
+                          onClick={() => setSelectedColor(selectedColor === col ? '' : col)}
+                          className={`px-3 py-1.5 text-xs font-medium rounded-xs border transition ${
+                            selectedColor === col
+                              ? 'bg-[#4A0E17] text-white border-[#4A0E17] shadow-xs'
+                              : 'bg-white text-stone-700 border-stone-300 hover:border-[#4A0E17]'
+                          }`}
+                        >
+                          {col}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Photo Upload / Link Note */}
+                {hasPhotoOption && (
+                  <div>
+                    <label className="block text-xs font-semibold text-[#1C1917] mb-1.5 flex items-center gap-1">
+                      <Camera className="w-3.5 h-3.5 text-[#D4AF37]" />
+                      Photo Reference / Google Drive Link Note
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Paste photo link or note 'Will send photo on WhatsApp'"
+                      value={photoNote}
+                      onChange={(e) => setPhotoNote(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-[#E8DFD8] rounded-xs text-xs text-[#1C1917] outline-none focus:border-[#4A0E17]"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Product Specifications List */}
             {product.details && product.details.length > 0 && (

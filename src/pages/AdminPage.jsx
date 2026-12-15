@@ -73,11 +73,11 @@ export default function AdminPage() {
     isBestseller: false,
     isFeatured: true,
     isNew: true,
-    hasNameInput: true,
-    nameLabel: 'Custom Name / Initials',
-    hasColorSelect: true,
-    colorLabel: 'Color Finish Choice',
-    colorsText: '18K Gold Plated, Rose Gold, Silver',
+    hasNameInput: false,
+    nameLabel: '',
+    hasColorSelect: false,
+    colorLabel: '',
+    colorsText: '',
     hasPhotoUpload: false
   });
 
@@ -166,11 +166,11 @@ export default function AdminPage() {
       isBestseller: false,
       isFeatured: true,
       isNew: true,
-      hasNameInput: true,
-      nameLabel: 'Custom Name / Initials',
-      hasColorSelect: true,
-      colorLabel: 'Color Finish Choice',
-      colorsText: '18K Gold Plated, Rose Gold, Silver',
+      hasNameInput: false,
+      nameLabel: '',
+      hasColorSelect: false,
+      colorLabel: '',
+      colorsText: '',
       hasPhotoUpload: false
     });
     setIsProductModalOpen(true);
@@ -190,21 +190,22 @@ export default function AdminPage() {
       isBestseller: product.isBestseller || product.bestSeller || false,
       isFeatured: product.isFeatured || false,
       isNew: product.isNew || product.newArrival || false,
-      hasNameInput: opts.hasNameInput !== false,
-      nameLabel: opts.nameLabel || 'Custom Name / Initials',
-      hasColorSelect: opts.hasColorSelect || false,
-      colorLabel: opts.colorLabel || 'Color Finish Choice',
-      colorsText: opts.colors ? opts.colors.join(', ') : 'Gold, Rose Gold',
-      hasPhotoUpload: opts.hasPhotoUpload || false
+      hasNameInput: Boolean(opts.hasNameInput),
+      nameLabel: opts.nameLabel || '',
+      hasColorSelect: Boolean(opts.hasColorSelect),
+      colorLabel: opts.colorLabel || '',
+      colorsText: Array.isArray(opts.colors) ? opts.colors.join(', ') : '',
+      hasPhotoUpload: Boolean(opts.hasPhotoUpload)
     });
     setIsProductModalOpen(true);
   };
 
   const handleSaveProduct = async (e) => {
     e.preventDefault();
-    const colorsArray = productForm.colorsText
-      ? productForm.colorsText.split(',').map(s => s.trim()).filter(Boolean)
-      : ['Gold', 'Silver'];
+    const colorsArray =
+      productForm.hasColorSelect && productForm.colorsText
+        ? productForm.colorsText.split(',').map(s => s.trim()).filter(Boolean)
+        : [];
 
     const customizationOptions = {
       hasNameInput: productForm.hasNameInput,

@@ -224,7 +224,7 @@ const CartPage = () => {
                     >
                       <div className="flex gap-4">
                         <img
-                          src={item.image || item.images[0]}
+                          src={item.image || item.images?.[0] || '/images/products/bracelet_1.jpg'}
                           alt={item.name}
                           className="w-20 h-20 object-cover rounded-xs border border-[#E8DFD8] bg-[#F5EFE6]"
                         />

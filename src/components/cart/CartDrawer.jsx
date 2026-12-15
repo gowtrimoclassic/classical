@@ -105,7 +105,7 @@ const CartDrawer = () => {
                       className="flex gap-4 bg-white p-3.5 rounded-sm border border-[#E8DFD8] shadow-xs group"
                     >
                       <img
-                        src={item.image || item.images[0]}
+                        src={item.image || item.images?.[0] || '/images/products/bracelet_1.jpg'}
                         alt={item.name}
                         className="w-16 h-16 object-cover rounded-xs border border-[#E8DFD8] bg-[#F5EFE6]"
                       />
@@ -123,12 +123,20 @@ const CartDrawer = () => {
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
-                          
+
+                          {item.category && (
+                            <p className="text-[10px] uppercase tracking-wider text-[#9A7B38] mt-0.5">
+                              {item.category}
+                            </p>
+                          )}
                           {item.customName && (
                             <p className="text-[11px] text-amber-800 font-medium">✨ Text: "{item.customName}"</p>
                           )}
                           {item.selectedColor && (
                             <p className="text-[11px] text-stone-600">🎨 Color: {item.selectedColor}</p>
+                          )}
+                          {item.photoNote && (
+                            <p className="text-[11px] text-blue-700">📸 Photo: {item.photoNote}</p>
                           )}
                         </div>
 

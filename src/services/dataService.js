@@ -42,14 +42,17 @@ export const dataService = {
             isNew: item.is_new || false,
             isBestseller: item.is_bestseller || false,
             isFeatured: item.is_featured || false,
-            customizationOptions: item.customization_options || {
-              hasNameInput: true,
-              nameLabel: "Custom Name / Initials",
-              hasColorSelect: true,
-              colorLabel: "Color Finish Choice",
-              colors: ["18K Gold Plated", "Rose Gold", "Silver"],
-              hasPhotoUpload: false
-            }
+            customizationOptions:
+              item.customization_options && Object.keys(item.customization_options).length > 0
+                ? item.customization_options
+                : {
+                    hasNameInput: false,
+                    nameLabel: '',
+                    hasColorSelect: false,
+                    colorLabel: '',
+                    colors: [],
+                    hasPhotoUpload: false
+                  }
           }));
           localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(mapped));
           return mapped;

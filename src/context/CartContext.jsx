@@ -35,14 +35,33 @@ export const CartProvider = ({ children }) => {
   };
 
   const addToCart = (product, quantity = 1, selectedColor = null) => {
+    const resolvedColor = selectedColor || product.selectedColor || '';
+    const resolvedCustomName = product.customName || '';
+    const resolvedPhotoNote = product.photoNote || '';
+
     setCartItems(prev => {
-      const existingIndex = prev.findIndex(item => item.id === product.id && item.selectedColor === selectedColor);
+      const existingIndex = prev.findIndex(
+        item =>
+          item.id === product.id &&
+          (item.selectedColor || '') === resolvedColor &&
+          (item.customName || '') === resolvedCustomName &&
+          (item.photoNote || '') === resolvedPhotoNote
+      );
       if (existingIndex > -1) {
         const updated = [...prev];
         updated[existingIndex].quantity += quantity;
         return updated;
       } else {
-        return [...prev, { ...product, quantity, selectedColor: selectedColor || (product.customizationOptions?.colors ? product.customizationOptions.colors[0] : '') }];
+        return [
+          ...prev,
+          {
+            ...product,
+            quantity,
+            customName: resolvedCustomName,
+            selectedColor: resolvedColor,
+            photoNote: resolvedPhotoNote
+          }
+        ];
       }
     });
     triggerToast(`Added "${product.name}" to your bag`);
