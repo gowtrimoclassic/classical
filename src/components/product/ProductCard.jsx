@@ -29,7 +29,7 @@ const ProductCard = ({ product }) => {
     >
       {/* Product Image Container */}
       <div className="relative aspect-square max-h-[280px] sm:max-h-[320px] w-full bg-[#F5EFE6] overflow-hidden cursor-pointer">
-        <Link to={`/product/${product.slug}`}>
+        <Link to={`/product/${product.slug || product.id}`}>
           <img
             src={isHovered ? hoverImage : mainImage}
             alt={product.name}
@@ -93,7 +93,7 @@ const ProductCard = ({ product }) => {
             )}
           </div>
 
-          <Link to={`/product/${product.slug}`} className="group-hover:text-[#4A0E17]">
+          <Link to={`/product/${product.slug || product.id}`} className="group-hover:text-[#4A0E17]">
             <h3 className="font-serif text-sm sm:text-base font-semibold text-[#1C1917] group-hover:text-[#4A0E17] transition-colors leading-snug line-clamp-1">
               {product.name}
             </h3>

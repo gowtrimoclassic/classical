@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { PRODUCTS } from '../data/products';
+import { useParams, Link } from 'react-router-dom';
+import { dataService } from '../services/dataService';
 import { useCart } from '../context/CartContext';
 import { STORE_CONFIG } from '../config/store';
 import ProductGrid from '../components/product/ProductGrid';
@@ -8,33 +8,86 @@ import { Star, ShoppingBag, MessageCircle, Share2, Check, Sparkles, Award, Palet
 
 const ProductDetails = () => {
   const { slug } = useParams();
-  const navigate = useNavigate();
   const { addToCart } = useCart();
 
-  const product = PRODUCTS.find(p => p.slug === slug || p.id === slug) || PRODUCTS[0];
-  const [selectedImage, setSelectedImage] = useState(product?.images[0] || product?.image);
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedImage, setSelectedImage] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [copied, setCopied] = useState(false);
 
   // Customization Form state
-  const opts = product?.customizationOptions || {};
   const [customName, setCustomName] = useState('');
-  const [selectedColor, setSelectedColor] = useState(opts.colors ? opts.colors[0] : '');
+  const [selectedColor, setSelectedColor] = useState('');
   const [photoNote, setPhotoNote] = useState('');
 
   useEffect(() => {
+    let isMounted = true;
+    const fetchProducts = async () => {
+      setLoading(true);
+      try {
+        const data = await dataService.getProducts();
+        if (isMounted) {
+          setProducts(data || []);
+        }
+      } catch (err) {
+        console.error('Failed to fetch product details:', err);
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+    fetchProducts();
+    return () => {
+      isMounted = false;
+    };
+  }, [slug]);
+
+  const decodedSlug = decodeURIComponent(slug || '');
+  const product = products.find(
+    (p) =>
+      p.slug === decodedSlug ||
+      p.slug === slug ||
+      String(p.id) === decodedSlug ||
+      String(p.id) === slug
+  );
+
+  const opts = product?.customizationOptions || {};
+
+  useEffect(() => {
     if (product) {
-      setSelectedImage(product.images ? product.images[0] : product.image);
+      const primaryImage =
+        (product.images && product.images.length > 0 ? product.images[0] : null) ||
+        product.image ||
+        '/images/products/bracelet_1.jpg';
+      setSelectedImage(primaryImage);
+      setQuantity(1);
       setCustomName('');
-      setSelectedColor(product.customizationOptions?.colors ? product.customizationOptions.colors[0] : '');
+      setSelectedColor(
+        product.customizationOptions?.colors && product.customizationOptions.colors.length > 0
+          ? product.customizationOptions.colors[0]
+          : ''
+      );
       setPhotoNote('');
       window.scrollTo(0, 0);
     }
-  }, [slug, product]);
+  }, [slug, product?.id]);
+
+  if (loading && !product) {
+    return (
+      <div className="py-24 bg-[#FAF8F5] min-h-screen flex items-center justify-center">
+        <div className="text-center space-y-3">
+          <div className="w-10 h-10 border-2 border-[#D4AF37] border-t-[#4A0E17] rounded-full animate-spin mx-auto" />
+          <p className="text-xs uppercase tracking-widest text-[#9A7B38]">Loading Creation...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!product) {
     return (
-      <div className="py-20 text-center">
+      <div className="py-20 bg-[#FAF8F5] min-h-screen text-center">
         <h2 className="font-serif text-2xl text-[#4A0E17]">Product Not Found</h2>
         <Link to="/shop" className="mt-4 inline-block text-xs uppercase tracking-widest text-[#9A7B38] underline">
           Return to Shop
@@ -74,7 +127,7 @@ const ProductDetails = () => {
     addToCart(customizedProductPayload, quantity, selectedColor);
   };
 
-  const relatedProducts = PRODUCTS.filter(p => p.id !== product.id && p.category === product.category).slice(0, 4);
+  const relatedProducts = products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 4);
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -102,7 +155,7 @@ const ProductDetails = () => {
           <div className="lg:col-span-7 space-y-4">
             <div className="relative aspect-square w-full bg-[#F5EFE6] rounded-xs border border-[#D4AF37]/40 overflow-hidden shadow-lg group">
               <img
-                src={selectedImage}
+                src={selectedImage || product.image || '/images/products/bracelet_1.jpg'}
                 alt={product.name}
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
@@ -149,11 +202,11 @@ const ProductDetails = () => {
 
               <div className="flex items-baseline gap-3 mb-4">
                 <span className="font-serif font-bold text-3xl text-[#4A0E17]">
-                  {STORE_CONFIG.currencySymbol}{product.price.toLocaleString('en-IN')}
+                  {STORE_CONFIG.currencySymbol}{Number(product.price || 0).toLocaleString('en-IN')}
                 </span>
                 {product.originalPrice && (
                   <span className="text-base text-gray-400 line-through">
-                    {STORE_CONFIG.currencySymbol}{product.originalPrice.toLocaleString('en-IN')}
+                    {STORE_CONFIG.currencySymbol}{Number(product.originalPrice).toLocaleString('en-IN')}
                   </span>
                 )}
                 <span className="text-xs text-[#0F4C3A] font-semibold bg-green-50 px-2.5 py-1 rounded-xs border border-green-200">
@@ -193,7 +246,7 @@ const ProductDetails = () => {
               )}
 
               {/* Color Select */}
-              {opts.hasColorSelect && opts.colors && (
+              {opts.hasColorSelect && opts.colors && opts.colors.length > 0 && (
                 <div>
                   <label className="block text-xs font-semibold text-[#1C1917] mb-1.5 flex items-center gap-1">
                     <Palette className="w-3.5 h-3.5 text-[#D4AF37]" />

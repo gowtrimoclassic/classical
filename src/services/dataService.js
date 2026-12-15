@@ -27,15 +27,15 @@ export const dataService = {
           const mapped = data.map(item => ({
             id: item.id,
             name: item.name || item.title,
-            slug: item.slug,
+            slug: item.slug || String(item.id),
             category: item.category,
-            price: item.price,
-            originalPrice: item.original_price,
+            price: Number(item.price) || 0,
+            originalPrice: item.original_price != null ? Number(item.original_price) : null,
             discount: item.discount || 'Special Price',
             rating: item.rating || 4.9,
             reviews: item.reviews || 25,
             image: item.image,
-            images: item.images || [item.image],
+            images: Array.isArray(item.images) && item.images.length > 0 ? item.images : (item.image ? [item.image] : []),
             description: item.description,
             details: item.details || [],
             inStock: item.in_stock !== false,
@@ -73,18 +73,28 @@ export const dataService = {
   },
 
   async addProduct(product) {
+    const currentProducts = await this.getProducts();
+    const productId = product.id || 'p_' + Date.now();
+    const baseSlug = (product.slug || product.name || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    let uniqueSlug = baseSlug || productId;
+    if (!product.slug && currentProducts.some(p => p.slug === uniqueSlug)) {
+      uniqueSlug = `${uniqueSlug}-${productId.slice(-5)}`;
+    }
+
     const newProduct = {
       ...product,
-      id: product.id || 'p_' + Date.now(),
-      slug: product.slug || product.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
+      id: productId,
+      slug: uniqueSlug,
       rating: product.rating || 5.0,
       reviews: product.reviews || 1,
       inStock: true,
-      images: product.images && product.images.length > 0 ? product.images : [product.image]
+      images: product.images && product.images.length > 0 ? product.images : (product.image ? [product.image] : [])
     };
 
     // Update Local Storage
-    const currentProducts = await this.getProducts();
     const updated = [newProduct, ...currentProducts];
     localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(updated));
 

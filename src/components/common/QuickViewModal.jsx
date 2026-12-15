@@ -16,7 +16,7 @@ const QuickViewModal = () => {
   const whatsappUrl = generateSingleProductWhatsAppUrl(product);
 
   const handleCopyLink = () => {
-    navigator.clipboard.writeText(`${window.location.origin}/product/${product.slug}`);
+    navigator.clipboard.writeText(`${window.location.origin}/product/${product.slug || product.id}`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -54,7 +54,7 @@ const QuickViewModal = () => {
             <div className="p-6 bg-[#F5EFE6] flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#E8DFD8]">
               <div className="relative aspect-square bg-white rounded-xs overflow-hidden border border-[#D4AF37]/30 shadow-md">
                 <img
-                  src={product.images ? (product.images[selectedImageIndex] || product.images[0]) : product.image}
+                  src={(product.images && product.images.length > 0 ? (product.images[selectedImageIndex] || product.images[0]) : null) || product.image}
                   alt={product.name}
                   className="w-full h-full object-cover transition-all duration-500"
                 />
