@@ -131,6 +131,18 @@ const Footer = () => {
             <span>✦ Pan-India Delivery</span>
           </div>
         </div>
+
+        <div className="pt-4 mt-4 border-t border-[#D4AF37]/10 text-center text-xs text-[#EFE6D8]/60">
+          Developed and maintained by{' '}
+          <a
+            href="https://zeonytechnologies.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#D4AF37] hover:text-[#F3E5AB] underline underline-offset-2 transition-colors font-medium"
+          >
+            Zeony Technologies
+          </a>
+        </div>
       </div>
     </footer>
   );
